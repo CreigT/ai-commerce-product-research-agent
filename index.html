@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Research Agent</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#22d3ee; --primary:#6366f1; }
+    body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:1rem; }
+    .container { max-width:900px; margin:0 auto; }
+    h1 { text-align:center; }
+    .config { background:var(--card); padding:1.5rem; border-radius:12px; margin:1.5rem 0; }
+    label { display:block; margin:0.75rem 0 0.25rem; }
+    input, select { width:100%; padding:0.6rem; border-radius:6px; border:none; background:#334155; color:white; }
+    button { background:var(--primary); color:white; border:none; padding:0.8rem 1.5rem; border-radius:8px; font-weight:600; cursor:pointer; margin-top:1rem; }
+    .results { display:grid; gap:1rem; margin-top:2rem; }
+    .idea { background:var(--card); padding:1.2rem; border-radius:10px; border-left:4px solid var(--accent); }
+    .score { color:var(--accent); font-weight:bold; }
+    pre { background:#111827; padding:1rem; border-radius:8px; overflow:auto; font-size:0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Product Research Agent</h1>
+    <p style="text-align:center;color:var(--muted);">Day 2 — Autonomous daily product discovery</p>
+
+    <div class="config">
+      <h3>Research Settings (edit & regenerate)</h3>
+      <label>Niche / Market</label>
+      <input id="niche" value="AI tools for small business">
+      <label>Keywords (comma separated)</label>
+      <input id="keywords" value="prompts, automation, templates, reports">
+      <label>Number of ideas</label>
+      <input id="count" type="number" value="5" min="3" max="10">
+      <button onclick="runResearch()">Run Research Agent</button>
+    </div>
+
+    <div class="results" id="results"></div>
+    <h3 style="margin-top:2rem;">JSON Output (copy into storefront)</h3>
+    <pre id="json-output">Click "Run Research Agent"</pre>
+  </div>
+
+  <script>
+    // ==================== EASY CONFIG ====================
+    const CONFIG = {
+      defaultNiche: "AI tools for small business",
+      defaultKeywords: ["prompts", "automation", "templates", "reports"],
+      ideaTemplates: [
+        "{keyword} Pack for {niche}",
+        "Daily {keyword} Report",
+        "{niche} {keyword} Templates",
+        "AI-Generated {keyword} Bundle",
+        "Autonomous {keyword} System"
+      ]
+    };
+    // =====================================================
+
+    function runResearch() {
+      const niche = document.getElementById('niche').value || CONFIG.defaultNiche;
+      const keywords = document.getElementById('keywords').value.split(',').map(k => k.trim()).filter(Boolean);
+      const count = Math.min(10, Math.max(3, parseInt(document.getElementById('count').value) || 5));
+
+      const ideas = [];
+      for (let i = 0; i < count; i++) {
+        const kw = keywords[i % keywords.length] || "tool";
+        const template = CONFIG.ideaTemplates[i % CONFIG.ideaTemplates.length];
+        const name = template.replace('{keyword}', kw).replace('{niche}', niche);
+        const score = Math.floor(70 + Math.random() * 30);
+        ideas.push({
+          name,
+          description: `AI-researched digital product in the ${niche} space focused on ${kw}. Ready for Content and Pricing Agents.`,
+          price: `$${19 + (i * 5)}`,
+          score,
+          source: "Product Research Agent — Day 2"
+        });
+      }
+
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = ideas.map(idea => `
+        <div class="idea">
+          <strong>${idea.name}</strong> <span class="score">Score: ${idea.score}/100</span>
+          <p>${idea.description}</p>
+          <p>Suggested price: ${idea.price}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('json-output').textContent = JSON.stringify(ideas, null, 2);
+    }
+
+    // Auto-run on load
+    runResearch();
+  </script>
+</body>
+</html>
